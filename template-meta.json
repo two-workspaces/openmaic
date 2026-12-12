@@ -1,0 +1,7 @@
+{
+  "name": "OpenMAIC",
+  "description": "NotebookLM-style AI classroom: slides, narration, tutor agents and quizzes",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/openmaic/main/icon.svg",
+  "short_name": "OpenMAIC Server"
+}

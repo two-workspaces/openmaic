@@ -1,0 +1,180 @@
+{
+  "services": {
+    "ad74f427-df85-42f8-9b94-61eb16f18f6b": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/openmaic/main/icon.svg",
+      "name": "OpenMAIC",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/app/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/openmaic",
+        "rootDirectory": null
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:3000": {
+            "port": 3000
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "575640aa-0d8b-47be-b2d4-2a41105e776b": {
+          "mountPath": "/app/data"
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "3000",
+          "description": "Port OpenMAIC listens on; leave it at 3000.",
+          "isOptional": false
+        },
+        "ACCESS_CODE": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "The password of this OpenMAIC, generated at deploy: open the site and enter it. Every page and API call needs it, so strangers can't use the app or your model key. Change it here and redeploy to lock everyone out.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Postgres connection, wired to the bundled Postgres; leave as is. Courses, chats and generated media are stored there.",
+          "isOptional": false
+        },
+        "OPENMAIC_SECRET_KEY": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts the model keys you save in OpenMAIC's Model Settings; generated at deploy. Never change it, or saved keys have to be entered again.",
+          "isOptional": false
+        },
+        "OWNER_SINGLE_USER": {
+          "defaultValue": "true",
+          "description": "true: everyone with the access code shares one course library (a personal or team install). false: each browser gets its own library.",
+          "isOptional": false
+        },
+        "OPENROUTER_API_KEY": {
+          "defaultValue": "",
+          "description": "OpenRouter key (openrouter.ai/keys): one key for DeepSeek, Gemini, GPT and Claude models. Set this or another key below, or add a provider later in OpenMAIC under Settings.",
+          "isOptional": true
+        },
+        "OPENAI_API_KEY": {
+          "defaultValue": "",
+          "description": "OpenAI key. With OPENAI_BASE_URL it can be the key of any OpenAI-compatible server.",
+          "isOptional": true
+        },
+        "ANTHROPIC_API_KEY": {
+          "defaultValue": "",
+          "description": "Anthropic (Claude) key.",
+          "isOptional": true
+        },
+        "GOOGLE_API_KEY": {
+          "defaultValue": "",
+          "description": "Google Gemini key (aistudio.google.com).",
+          "isOptional": true
+        },
+        "LLM_MODEL": {
+          "defaultValue": "",
+          "description": "Default model, as provider:model (e.g. openrouter:deepseek/deepseek-v4-flash, openai:gpt-5.4-mini, anthropic:claude-sonnet-4-6). Empty picks a sensible default for the first key set.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "How long Railway waits for the first start (Postgres initialising).",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets a redeploy finish a running course generation step before the old instance stops.",
+          "isOptional": false
+        }
+      }
+    },
+    "bea9bb19-ec83-4c23-a99d-2cd39acb5fd4": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data"
+      },
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:17"
+      },
+      "variables": {
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Location where the database will be initialized",
+          "isOptional": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Railway Private Domain Name.",
+          "isOptional": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port to connect to Postgres.",
+          "isOptional": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{ POSTGRES_USER }}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Required variable for the data panel.",
+          "isOptional": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Required variable for Data panel",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "openmaic",
+          "description": "Default database created when image is started.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+          "description": "URL to connect to Postgres database.",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "User to connect to Postgres DB",
+          "isOptional": false
+        },
+        "SSL_CERT_DAYS": {
+          "defaultValue": "820",
+          "description": "SSL certificate expiry in days.",
+          "isOptional": true
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "7998777f-f923-4732-9c2a-d3b46e7b6a12": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  },
+  "buckets": {}
+}
