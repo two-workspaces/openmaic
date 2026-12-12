@@ -93,7 +93,7 @@ rc=$?
 case "$rc" in
   0) export OPENMAIC_CONFIG="$S/openmaic.yml"; log "$msg" ;;
   1) unset OPENMAIC_CONFIG
-     log "No model key is set (OPENROUTER_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, DEEPSEEK_API_KEY): add a provider in OpenMAIC under Settings > Model Services, or set one of those variables." ;;
+     log "No model key in the variables (OPENROUTER_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, DEEPSEEK_API_KEY): OpenMAIC uses the providers added in the app under Settings > Model Services, and asks for one until there is." ;;
   *) park "$msg" ;;
 esac
 
