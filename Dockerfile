@@ -67,4 +67,5 @@ COPY --chmod=755 railway/ /opt/railway/
 EXPOSE 3000
 # The entrypoint starts as root (Railway mounts volumes owned by root), fixes the
 # volume's owner, then runs the app as the image's unprivileged user.
-ENTRYPOINT ["/sbin/tini", "--", "/opt/railway/entrypoint.sh"]
+# Railway runs its own init as PID 1, so tini registers as a subreaper (-s).
+ENTRYPOINT ["/sbin/tini", "-s", "--", "/opt/railway/entrypoint.sh"]
