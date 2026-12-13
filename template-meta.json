@@ -4,5 +4,6 @@
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/openmaic/main/icon.svg",
   "short_name": "OpenMAIC Server",
-  "id": "b2a4f546-230c-4fd0-9b63-23f9d055a2d5"
+  "id": "b2a4f546-230c-4fd0-9b63-23f9d055a2d5",
+  "published": true
 }
