@@ -7,7 +7,7 @@
 # of a crash loop.
 
 # upgrade: github THU-MAIC/OpenMAIC
-ARG OPENMAIC_VERSION=v1.6.1
+ARG OPENMAIC_VERSION=v1.7.0
 
 # upgrade: skip
 FROM node:22-alpine AS source
